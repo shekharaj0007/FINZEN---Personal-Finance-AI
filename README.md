@@ -1,6 +1,37 @@
 # FinZen — AI-Powered Personal Finance Advisor
 
 Production-ready monorepo for the Indian market: expense tracking, adaptive budgeting, investment insights, and predictive spending — with RBI Account Aggregator integration, ML categorization, and LLM advisory.
+# 📸 Application Screenshots
+
+## 📊 Dashboard
+
+![Dashboard](ASSETS/DASHBOARD.png)
+
+---
+
+## 💰 Budget Planner
+
+![Budget Planner](ASSETS/BUDGET%20PLANNER.png)
+
+---
+
+## 💸 Expense Tracker
+
+![Expense Tracker](ASSETS/EXPENSE%20TRACKER.png)
+
+---
+
+## 📈 Personal Investments
+
+![Personal Investments](ASSETS/PERSONAL%20INVESTMENTS.png)
+
+---
+
+## 🤖 AI Financial Advisor
+
+![AI Advisor](ASSETS/AI%20Advisor.png)
+
+---
 
 ## Architecture
 
