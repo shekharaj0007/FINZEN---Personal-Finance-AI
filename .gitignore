@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+backend/venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Environment
+.env
+.env.local
+backend/.env
+
+# Build
+frontend/.next/
+frontend/out/
+backend/instance/
+
+# Database
+*.db
+
+# ML artifacts (regenerate with ml/categorization/train.py)
+backend/app/ml_models/*.joblib
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Legacy venv bloat
+legacy/flask-api/venv/
+
+# Archives
+archive/
+
+# Duplicate scaffolds (canonical code is at root)
+finzen-scaffold/
+finzen-scaffold (1)/

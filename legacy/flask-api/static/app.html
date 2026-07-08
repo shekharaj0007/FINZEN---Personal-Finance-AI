@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FinZen — Personal Finance AI Advisor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:'Inter',system-ui,sans-serif;background:#0b1120;color:#f1f5f9;display:flex;min-height:100vh}
+nav{width:240px;background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%);border-right:1px solid #334155;padding:28px 18px;flex-shrink:0}
+nav h1{font-size:1.5rem;font-weight:700;background:linear-gradient(135deg,#818cf8,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+nav p{font-size:.75rem;color:#64748b;margin:6px 0 28px}
+nav button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:11px 14px;margin:3px 0;border:none;border-radius:10px;background:transparent;color:#94a3b8;cursor:pointer;font-size:.875rem;font-weight:500;transition:.15s}
+nav button.active,nav button:hover{background:#6366f122;color:#e2e8f0;border:1px solid #6366f144}
+nav button.active{background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;border:none;box-shadow:0 4px 14px #6366f144}
+main{flex:1;padding:32px;overflow:auto;min-width:0;width:100%}
+.panel{display:none}.panel.active{display:block}
+h2{font-size:1.75rem;font-weight:700;margin-bottom:6px;letter-spacing:-.02em} .sub{color:#64748b;font-size:.9rem;margin-bottom:24px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.card{background:linear-gradient(145deg,#1e293b,#172033);border:1px solid #334155;border-radius:16px;padding:20px;box-shadow:0 4px 24px #00000033}
+.card label{font-size:.7rem;color:#64748b;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.card .val{font-size:1.75rem;font-weight:700;margin-top:8px;letter-spacing:-.02em}
+.card .val.green{color:#34d399}.card .val.red{color:#f87171}.card .val.purple{color:#a5b4fc}
+.btn{background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;border:none;padding:10px 20px;border-radius:10px;cursor:pointer;font-weight:600;font-size:.85rem;margin:2px;transition:.15s;box-shadow:0 2px 8px #6366f133}
+.btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px #6366f144}.btn:disabled{opacity:.6;cursor:wait;transform:none}
+.btn.sec{background:#334155;box-shadow:none}.btn.sec:hover{background:#475569}
+input,select{padding:11px 14px;border:1px solid #475569;border-radius:10px;background:#0f172a;color:#f1f5f9;font-size:.9rem;font-family:inherit}
+input:focus,select:focus{outline:none;border-color:#6366f1;box-shadow:0 0 0 3px #6366f122}
+.form{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px;align-items:flex-end}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{padding:12px 10px;border-bottom:1px solid #334155;text-align:left}
+th{color:#64748b;font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.75rem;background:#6366f122;color:#a5b4fc;font-weight:500}
+.bar{height:8px;background:#1e293b;border-radius:99px;margin-top:10px;overflow:hidden}
+.bar>div{height:100%;border-radius:99px;transition:width .4s ease}
+.err{background:#ef444418;border:1px solid #ef444466;color:#fca5a5;padding:14px;border-radius:12px;margin-bottom:16px;font-size:.85rem}
+.banner{background:linear-gradient(135deg,#4338ca22,#05966922);border:1px solid #6366f133;padding:18px;border-radius:14px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.tip{border-left:3px solid #6366f1;padding:10px 14px;margin:8px 0;font-size:.875rem;color:#cbd5e1;background:#6366f108;border-radius:0 8px 8px 0}
+/* AI Advisor */
+.ai-layout{display:grid;grid-template-columns:minmax(260px,300px) minmax(0,1fr);gap:20px;align-items:start;width:100%}
+@media(max-width:960px){.ai-layout{grid-template-columns:1fr}}
+.ai-sidebar{display:flex;flex-direction:column;gap:16px;min-width:0;max-width:100%}
+.ai-sidebar .card{overflow:hidden;min-width:0}
+.cat-list{display:flex;flex-direction:column;gap:14px;margin-top:16px;width:100%}
+.cat-item{width:100%;min-width:0}
+.cat-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.cat-item .name{font-size:.85rem;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat-item .amt{font-size:.8rem;color:#94a3b8;font-variant-numeric:tabular-nums;flex-shrink:0}
+.cat-item .bar{width:100%;margin-top:0;max-width:100%}
+.quick-prompts{display:flex;flex-wrap:wrap;gap:8px;padding:14px 20px;border-bottom:1px solid #33415533;background:#0f172a66}
+.quick-prompts button{background:#1e293b;border:1px solid #475569;color:#cbd5e1;padding:8px 14px;border-radius:99px;font-size:.8rem;cursor:pointer;font-family:inherit;transition:.15s}
+.quick-prompts button:hover{border-color:#6366f1;color:#e2e8f0;background:#6366f118}
+.chat-wrap{background:#0f172a;border:1px solid #334155;border-radius:16px;overflow:hidden;box-shadow:inset 0 2px 12px #00000022;min-width:0}
+.chat-header{padding:16px 20px;border-bottom:1px solid #334155;display:flex;align-items:center;gap:12px;background:#1e293b88}
+.chat-header .avatar{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#6366f1,#10b981);display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.chat-header h3{font-size:1rem;font-weight:600}.chat-header p{font-size:.75rem;color:#64748b;margin-top:2px}
+.chat{height:380px;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px;scroll-behavior:smooth}
+.chat::-webkit-scrollbar{width:6px}.chat::-webkit-scrollbar-thumb{background:#475569;border-radius:99px}
+.msg-row{display:flex;gap:10px;max-width:88%;animation:fadeIn .25s ease}
+.msg-row.user{align-self:flex-end;flex-direction:row-reverse}
+.msg-row .av{width:32px;height:32px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:600}
+.msg-row.bot .av{background:#334155;color:#94a3b8}
+.msg-row.user .av{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}
+.msg-bubble{padding:12px 16px;border-radius:16px;font-size:.875rem;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.msg-row.bot .msg-bubble{background:#1e293b;border:1px solid #334155;border-bottom-left-radius:4px;color:#e2e8f0}
+.msg-row.user .msg-bubble{background:linear-gradient(135deg,#6366f1,#7c3aed);color:#fff;border-bottom-right-radius:4px;box-shadow:0 4px 12px #6366f133}
+.typing{display:flex;gap:4px;padding:12px 16px;background:#1e293b;border-radius:16px;border-bottom-left-radius:4px;width:fit-content}
+.typing span{width:7px;height:7px;background:#64748b;border-radius:50%;animation:blink 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+.chat-input{padding:16px 20px;border-top:1px solid #334155;background:#1e293b44;display:flex;gap:10px;align-items:center}
+.chat-input input{flex:1;border-radius:12px;padding:12px 16px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes blink{0%,80%,100%{opacity:.3;transform:scale(.85)}40%{opacity:1;transform:scale(1)}}
+.row{display:flex;gap:8px} .row input{flex:1}
+@media(max-width:768px){body{flex-direction:column}nav{width:100%;display:flex;flex-wrap:wrap;gap:4px;padding:14px}nav h1,p{width:100%}nav button{width:auto;flex:1}}
+</style>
+</head>
+<body>
+<nav>
+  <h1>FinZen</h1>
+  <p>Personal Finance AI</p>
+  <button class="active" data-tab="dash">Dashboard</button>
+  <button data-tab="exp">Expenses</button>
+  <button data-tab="bud">Budgets</button>
+  <button data-tab="inv">Investments</button>
+  <button data-tab="ai">AI Advisor</button>
+</nav>
+<main>
+  <div id="err" class="err" style="display:none"></div>
+  <div id="banner" class="banner" style="display:none">
+    <span>No data yet — load sample finances to explore all features</span>
+    <button class="btn" onclick="seed()">Load Demo Data</button>
+  </div>
+
+  <section id="dash" class="panel active">
+    <h2>Dashboard</h2><p class="sub">Your money at a glance — real data from your ledger</p>
+    <div class="grid" id="dash-stats"></div>
+    <div class="grid">
+      <div class="card"><label>Next month forecast</label><div class="val purple" id="forecast">—</div><p class="sub" id="forecast-tip" style="margin:8px 0 0"></p></div>
+      <div class="card"><label>AI insight</label><p id="dash-tip" style="margin-top:10px;font-size:.9rem">—</p></div>
+    </div>
+    <div class="card"><h3 style="margin-bottom:12px">Suggested goals</h3><div id="goals"></div></div>
+  </section>
+
+  <section id="exp" class="panel">
+    <h2>Expense Tracking</h2><p class="sub">Log spending — AI auto-suggests category from description</p>
+    <div class="form">
+      <div><label style="font-size:.75rem;color:#94a3b8">Description</label><br><input id="tx-desc" placeholder="Swiggy, Uber, salary..." style="width:200px" oninput="suggestCat()"></div>
+      <div><label style="font-size:.75rem;color:#94a3b8">Amount ₹</label><br><input id="tx-amt" type="number" placeholder="500" style="width:100px"></div>
+      <div><label style="font-size:.75rem;color:#94a3b8">Type</label><br><select id="tx-type"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+      <div><label style="font-size:.75rem;color:#94a3b8">Category</label><br><select id="tx-cat"></select></div>
+      <div id="ai-cat" style="font-size:.8rem;color:#818cf8;padding-top:20px"></div>
+      <button class="btn" onclick="addTx()">Add</button>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden"><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Type</th><th>Amount</th><th></th></tr></thead><tbody id="tx-list"></tbody></table></div>
+  </section>
+
+  <section id="bud" class="panel">
+    <h2>Budget Planning</h2><p class="sub">Set limits — AI suggests amounts from your spending history</p>
+    <div id="bud-suggest" style="margin-bottom:16px"></div>
+    <div class="form">
+      <select id="bud-cat"></select>
+      <input id="bud-amt" type="number" placeholder="Monthly limit ₹">
+      <button class="btn" onclick="addBudget()">Create budget</button>
+    </div>
+    <div class="grid" id="bud-list"></div>
+  </section>
+
+  <section id="inv" class="panel">
+    <h2>Investment Insights</h2><p class="sub">Track portfolio — get AI allocation advice</p>
+    <div class="grid" id="inv-stats"></div>
+    <div class="form">
+      <input id="inv-name" placeholder="Fund name">
+      <select id="inv-type"><option value="mutual_fund">Mutual Fund</option><option value="equity">Equity</option><option value="debt">Debt/PPF</option><option value="gold">Gold</option></select>
+      <input id="inv-amt" type="number" placeholder="Invested ₹">
+      <input id="inv-val" type="number" placeholder="Current value ₹">
+      <button class="btn" onclick="addInv()">Add</button>
+    </div>
+    <div id="inv-recs"></div>
+    <div class="card" style="margin-top:16px;padding:0"><table><thead><tr><th>Name</th><th>Type</th><th>Value</th><th>Returns</th><th></th></tr></thead><tbody id="inv-list"></tbody></table></div>
+  </section>
+
+  <section id="ai" class="panel">
+    <h2>AI Finance Advisor</h2>
+    <p class="sub">Personalized spending insights, budget alerts, and smart recommendations</p>
+    <div class="grid" id="ai-stats"></div>
+    <div class="ai-layout">
+      <div class="ai-sidebar">
+        <div class="card">
+          <label>Spending this month</label>
+          <div class="val purple" id="ai-month-total">—</div>
+          <div id="ai-categories" class="cat-list"></div>
+        </div>
+        <div id="ai-anomalies"></div>
+      </div>
+      <div class="chat-wrap">
+        <div class="chat-header">
+          <div class="avatar">🤖</div>
+          <div><h3>FinZen Advisor</h3><p>Ask about spending, budgets, savings & investments</p></div>
+        </div>
+        <div class="quick-prompts" id="quick-prompts">
+          <button onclick="askPrompt('Where am I spending the most?')">Top spending</button>
+          <button onclick="askPrompt('Where should I spend less?')">Cut costs</button>
+          <button onclick="askPrompt('Am I over budget?')">Budget check</button>
+          <button onclick="askPrompt('What is my balance?')">Balance</button>
+          <button onclick="askPrompt('Give me investment advice')">Investments</button>
+        </div>
+        <div class="chat" id="chat"></div>
+        <div class="chat-input">
+          <input id="chat-in" placeholder="Ask anything… e.g. How much on food? Where to save?" onkeydown="if(event.key==='Enter'&&!event.shiftKey)sendChat()">
+          <button class="btn" id="send-btn" onclick="sendChat()">Send</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+const INR=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n||0);
+async function api(p,o){const r=await fetch(p,o);if(!r.ok)throw new Error(await r.text());return r.json()}
+function showErr(m){const e=document.getElementById('err');e.textContent=m;e.style.display=m?'block':'none'}
+function tab(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelector(`[data-tab="${id}"]`).classList.add('active');if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
+function openTab(id){tab(id);if(id==='exp')loadTx();if(id==='bud')loadBudgets();if(id==='inv')loadInv();if(id==='ai')loadAI()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>openTab(b.dataset.tab));
+
+async function seed(){try{await api('/seed/demo',{method:'POST'});await init()}catch(e){showErr(e.message)}}
+
+let categories=[];
+async function loadCats(){categories=await api('/categories');const s=document.getElementById('tx-cat');const b=document.getElementById('bud-cat');s.innerHTML=b.innerHTML=categories.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}
+
+async function init(){
+  try{
+    showErr('');
+    const s=await api('/analytics/summary');
+    document.getElementById('banner').style.display=(s.total_income===0&&s.total_expenses===0)?'flex':'none';
+    document.getElementById('dash-stats').innerHTML=[
+      ['Balance',s.balance,'purple'],['Monthly Income',s.monthly_income,'green'],
+      ['Monthly Expenses',s.monthly_expenses,'red'],['Monthly Savings',s.monthly_balance,s.monthly_balance>=0?'green':'red']
+    ].map(([l,v,c])=>`<div class="card"><label>${l}</label><div class="val ${c}">${INR(v)}</div></div>`).join('');
+    const adv=await api('/ai/advisor');
+    const f=adv.spending_forecast||{};
+    document.getElementById('forecast').textContent=INR(f.next_month_expense);
+    document.getElementById('forecast-tip').textContent=`Trend: ${f.trend||'—'} · ${Math.round((f.confidence||0)*100)}% confidence`;
+    document.getElementById('dash-tip').textContent=(adv.tips&&adv.tips[0])||'Track expenses for personalized insights';
+    document.getElementById('goals').innerHTML=(adv.suggested_goals||[]).map(g=>`<div class="tip">${g}</div>`).join('')||'<p class="sub">No goals yet</p>';
+    await loadCats();
+  }catch(e){showErr('Cannot reach FinZen backend. Run: cd legacy/flask-api && python app.py')}
+}
+
+async function loadTx(){
+  const txs=await api('/transactions');
+  document.getElementById('tx-list').innerHTML=txs.map(t=>`<tr>
+    <td>${t.date.slice(0,10)}</td><td>${t.description||'—'}</td><td><span class="chip">${t.category}</span></td>
+    <td>${t.type}</td><td style="color:${t.type==='income'?'#10b981':'#f1f5f9'}">${t.type==='income'?'+':'-'}${INR(t.amount)}</td>
+    <td><button class="btn sec" style="padding:4px 8px" onclick="delTx(${t.id})">✕</button></td></tr>`).join('')||'<tr><td colspan="6" style="color:#94a3b8">No transactions</td></tr>';
+}
+async function suggestCat(){
+  const d=document.getElementById('tx-desc').value;if(d.length<3)return;
+  try{const r=await api('/ai/categorize',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({description:d})});
+  document.getElementById('ai-cat').textContent=`AI suggests: ${r.category}`;
+  if(r.category_id)document.getElementById('tx-cat').value=r.category_id;}catch{}
+}
+async function addTx(){
+  await api('/transactions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    amount:parseFloat(document.getElementById('tx-amt').value),type:document.getElementById('tx-type').value,
+    category_id:parseInt(document.getElementById('tx-cat').value),description:document.getElementById('tx-desc').value
+  })});document.getElementById('tx-desc').value='';document.getElementById('tx-amt').value='';loadTx();init();
+}
+async function delTx(id){await api('/transactions/'+id,{method:'DELETE'});loadTx();init()}
+
+async function loadBudgets(){
+  const [budgets,sug]=await Promise.all([api('/budgets'),api('/ai/budget-suggestion')]);
+  document.getElementById('bud-suggest').innerHTML='<p style="font-size:.85rem;color:#94a3b8;margin-bottom:8px">AI suggestions:</p>'+
+    (sug.suggestions||[]).slice(0,4).map(s=>`<button class="btn sec" onclick="document.getElementById('bud-cat').value=${s.category_id};document.getElementById('bud-amt').value=${s.recommended_amount}">${s.category_name}: ${INR(s.recommended_amount)}</button>`).join(' ');
+  document.getElementById('bud-list').innerHTML=budgets.map(b=>{
+    const pct=Math.min(100,(b.spent/b.amount)*100);const over=b.spent>b.amount;
+    return `<div class="card"><label>${b.category_name}</label><div class="val">${INR(b.spent)} / ${INR(b.amount)}</div>
+    <div class="bar"><div style="width:${pct}%;background:${over?'#ef4444':pct>80?'#f59e0b':'#10b981'}"></div></div>
+    <p style="font-size:.8rem;color:#94a3b8;margin-top:8px">${over?'Over budget!':'On track'}</p>
+    <button class="btn sec" style="margin-top:8px" onclick="delBudget(${b.id})">Remove</button></div>`}).join('')||'<p class="sub">No budgets — create one or use AI suggestions</p>';
+}
+async function addBudget(){
+  await api('/budgets',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    category_id:parseInt(document.getElementById('bud-cat').value),amount:parseFloat(document.getElementById('bud-amt').value),period:'monthly'
+  })});loadBudgets();
+}
+async function delBudget(id){await api('/budgets/'+id,{method:'DELETE'});loadBudgets()}
+
+async function loadInv(){
+  const [inv,ins]=await Promise.all([api('/investments'),api('/ai/investment-insights')]);
+  document.getElementById('inv-stats').innerHTML=[
+    ['Portfolio',ins.total_portfolio_value],['Invested',ins.total_invested],['Returns',ins.total_returns],['Savings Rate',ins.savings_rate+'%']
+  ].map(([l,v])=>`<div class="card"><label>${l}</label><div class="val ${l==='Returns'&&v<0?'red':'green'}">${typeof v==='number'&&l!=='Savings Rate'?INR(v):v}</div></div>`).join('');
+  document.getElementById('inv-recs').innerHTML=(ins.recommendations||[]).map(r=>`<div class="tip"><strong>${r.title}</strong> — ${r.description}</div>`).join('');
+  document.getElementById('inv-list').innerHTML=inv.map(i=>`<tr><td>${i.name}</td><td>${i.type}</td><td>${INR(i.current_value)}</td>
+    <td style="color:${i.returns>=0?'#10b981':'#ef4444'}">${INR(i.returns)} (${i.returns_pct.toFixed(1)}%)</td>
+    <td><button class="btn sec" style="padding:4px 8px" onclick="delInv(${i.id})">✕</button></td></tr>`).join('')||'<tr><td colspan="5" style="color:#94a3b8">No investments</td></tr>';
+}
+async function addInv(){
+  const amt=parseFloat(document.getElementById('inv-amt').value);
+  await api('/investments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    name:document.getElementById('inv-name').value,type:document.getElementById('inv-type').value,
+    amount:amt,current_value:parseFloat(document.getElementById('inv-val').value)||amt
+  })});loadInv();
+}
+async function delInv(id){await api('/investments/'+id,{method:'DELETE'});loadInv()}
+
+const chatHistory=[{role:'bot',text:'Hi! I\'m your FinZen advisor. Ask me where you\'re spending the most, where to cut back, budget status, or investment tips.'}];
+let chatLoading=false;
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function renderChat(){
+  const el=document.getElementById('chat');
+  let html=chatHistory.map(m=>`<div class="msg-row ${m.role}">
+    <div class="av">${m.role==='bot'?'FZ':'U'}</div>
+    <div class="msg-bubble">${esc(m.text)}</div></div>`).join('');
+  if(chatLoading)html+=`<div class="msg-row bot"><div class="av">FZ</div><div class="typing"><span></span><span></span><span></span></div></div>`;
+  el.innerHTML=html;el.scrollTop=el.scrollHeight;
+}
+function askPrompt(q){document.getElementById('chat-in').value=q;sendChat()}
+async function loadAI(){
+  const adv=await api('/ai/advisor');const f=adv.spending_forecast||{};const b=adv.balance_forecast||{};
+  document.getElementById('ai-stats').innerHTML=[
+    ['Next month spend',INR(f.next_month_expense)],['Predicted balance',INR(b.predicted_balance)],['Savings rate',(adv.investment_insights?.savings_rate||0)+'%']
+  ].map(([l,v])=>`<div class="card"><label>${l}</label><div class="val purple">${v}</div></div>`).join('');
+  document.getElementById('ai-month-total').textContent=INR(adv.this_month_spending||0);
+  const cats=adv.category_breakdown||[];const max=Math.max(...cats.map(c=>c.amount),1);
+  document.getElementById('ai-categories').innerHTML=cats.length?cats.map(c=>{
+    const pct=Math.round(c.amount/max*100);
+    return `<div class="cat-item"><div class="cat-head"><span class="name">${c.name}</span><span class="amt">${INR(c.amount)}</span></div>
+    <div class="bar"><div style="width:${pct}%;background:linear-gradient(90deg,#6366f1,#818cf8)"></div></div></div>`}).join(''):'<p class="sub">No expenses yet</p>';
+  document.getElementById('ai-anomalies').innerHTML=(adv.anomalies||[]).length?`<div class="card"><label>⚠ Unusual activity</label>${adv.anomalies.map(a=>`<div class="tip">${INR(a.amount)} — ${a.reason}</div>`).join('')}</div>`:'';
+  renderChat();
+}
+async function sendChat(){
+  const q=document.getElementById('chat-in').value.trim();if(!q||chatLoading)return;
+  chatHistory.push({role:'user',text:q});document.getElementById('chat-in').value='';
+  chatLoading=true;document.getElementById('send-btn').disabled=true;renderChat();
+  try{
+    const r=await api('/ai/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q})});
+    chatHistory.push({role:'bot',text:r.response});
+  }catch(e){chatHistory.push({role:'bot',text:'Sorry, I couldn\'t reach the server. Make sure Flask is running.'})}
+  chatLoading=false;document.getElementById('send-btn').disabled=false;renderChat();
+}
+
+init();
+</script>
+</body>
+</html>
